@@ -1866,6 +1866,29 @@
         showToast('Text ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
       });
 
+      // ရိုက်ထည့်သည်နှင့် ဤဖုန်း/browser ထဲတွင် မှတ်ထားမည်
+      [tgBotTokenInput, tgChatIdInput, tgWorkerUrlInput].forEach((input) => {
+        input.addEventListener('input', () => {
+          saveJSON(STORAGE_KEY_TG, {
+            token: tgBotTokenInput.value.trim(),
+            chatId: tgChatIdInput.value.trim(),
+            workerUrl: tgWorkerUrlInput.value.trim()
+          });
+        });
+      });
+
+      const forgetBtn = document.createElement('button');
+      forgetBtn.type = 'button';
+      forgetBtn.className = 'text-xs underline text-muted';
+      forgetBtn.textContent = 'မှတ်ထားသော Token / ID ဖျက်မည်';
+      tgStatusText.before(forgetBtn);
+      forgetBtn.addEventListener('click', () => {
+        tgBotTokenInput.value = '';
+        tgChatIdInput.value = '';
+        saveJSON(STORAGE_KEY_TG, { workerUrl: tgWorkerUrlInput.value.trim() });
+        showToast('Token / ID ဖျက်ပြီးပါပြီ');
+      });
+
       tgWorkerPdfBtn.addEventListener('click', async () => {
         if (!state.currentArticle) return;
         const workerUrl = tgWorkerUrlInput.value.trim().replace(/\/+$/, '');
@@ -1923,6 +1946,10 @@
       });
 
       // Init
+      const startTg = loadJSON(STORAGE_KEY_TG, {});
+      tgBotTokenInput.value = startTg.token || '';
+      tgChatIdInput.value = startTg.chatId || '';
+      if (startTg.workerUrl) tgWorkerUrlInput.value = startTg.workerUrl;
       applyPreferences();
       renderSuggestions();
       renderList();
