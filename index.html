@@ -1,0 +1,1933 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ဓမ္မ Wiki စာဖတ် & PDF ထုတ်စက်</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #faf8f3;
+      --bg-paper: #ffffff;
+      --bg-subtle: #f3efe6;
+      --text-main: #1f1c18;
+      --heading-color: #1f1c18;
+      --text-muted: #665e52;
+      --border-soft: #e6dfd1;
+      --accent: #9a5b13;
+      --accent-hover: #7d480c;
+      --accent-soft: #f5ebd9;
+      --reader-font-size: 18px;
+      --reader-line-height: 1.95;
+    }
+
+    body[data-theme="sepia"] {
+      --bg-app: #f1e9d8;
+      --bg-paper: #f8f2e4;
+      --bg-subtle: #e7dcc6;
+      --text-main: #3b2f1f;
+      --heading-color: #3b2f1f;
+      --text-muted: #6e5c44;
+      --border-soft: #d9cbb0;
+    }
+
+    body[data-theme="dark"] {
+      --bg-app: #171614;
+      --bg-paper: #22201d;
+      --bg-subtle: #2b2824;
+      --text-main: #ece7de;
+      --heading-color: #f5efe4;
+      --text-muted: #a69d8e;
+      --border-soft: #36322c;
+      --accent: #d99b43;
+      --accent-hover: #ebb05a;
+      --accent-soft: #352a1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Myanmar', 'Padauk', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-paper {
+      background-color: var(--bg-paper);
+      border-color: var(--border-soft);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-soft);
+    }
+
+    .text-muted { color: var(--text-muted); }
+    .accent-bg { background-color: var(--accent); color: #fff; }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
+
+    /* Wiki Article Typography */
+    .wiki-content {
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .wiki-content p {
+      margin: 0 0 1.15em 0;
+      text-align: justify;
+    }
+
+    .wiki-content li {
+      text-align: justify;
+    }
+
+    .wiki-content h1,
+    .wiki-content h2,
+    .wiki-content h3,
+    .wiki-content h4 {
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 1.5em 0 0.6em 0;
+      color: var(--heading-color);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .wiki-content h2 {
+      font-size: 1.35em;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .wiki-content h3 { font-size: 1.15em; }
+
+    .wiki-content a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .wiki-content ul,
+    .wiki-content ol {
+      margin: 0 0 1.1em 1.5em;
+      padding: 0;
+    }
+
+    .wiki-content ul { list-style-type: disc; }
+    .wiki-content ol { list-style-type: decimal; }
+    .wiki-content li { margin-bottom: 0.45em; }
+
+    .wiki-content blockquote {
+      border-left: 3px solid var(--accent);
+      background-color: var(--bg-subtle);
+      padding: 0.75em 1.1em;
+      margin: 1.2em 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .wiki-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.5rem;
+    }
+
+    .wiki-content figure,
+    .wiki-content .thumb {
+      margin: 1em 0;
+      padding: 0.5rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.5rem;
+      max-width: 100%;
+    }
+
+    .wiki-content figcaption,
+    .wiki-content .thumbcaption {
+      font-size: 0.85em;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .wiki-content table {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      font-size: 0.92em;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .wiki-content th,
+    .wiki-content td {
+      border: 1px solid var(--border-soft);
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .wiki-content th {
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    .wiki-content .infobox {
+      float: none;
+      width: 100% !important;
+      margin: 1em 0;
+      display: table;
+      overflow-x: auto;
+    }
+
+    .wiki-content .mw-editsection,
+    .wiki-content .noprint,
+    .wiki-content .mw-empty-elt,
+    .wiki-content .reference-accessdate,
+    .wiki-content .navbox,
+    .wiki-content .vertical-navbox,
+    .wiki-content .catlinks,
+    .wiki-content .ambox,
+    .wiki-content .metadata,
+    .wiki-content .sistersitebox,
+    .wiki-content .mw-jump-link {
+      display: none !important;
+    }
+
+    .wiki-content sup.reference {
+      font-size: 0.72em;
+      vertical-align: super;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Clean A4 Print / PDF Styling */
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        font-size: 14pt;
+        font-weight: 700;
+        color: #555555;
+      }
+    }
+
+    @media print {
+      body,
+      body[data-theme="sepia"],
+      body[data-theme="dark"] {
+        background: #ffffff !important;
+        color: #111111 !important;
+        --bg-app: #ffffff;
+        --bg-paper: #ffffff;
+        --bg-subtle: #f5f5f5;
+        --text-main: #111111;
+        --heading-color: #111111;
+        --text-muted: #555555;
+        --border-soft: #cccccc;
+        --accent: #333333;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      /* အညွှန်း၊ ကိုးကား နှင့် Wiki/ဘာသာ တံဆိပ်များ မထုတ်ရန် */
+      .print-skip,
+      #articleBadge,
+      #articleLangBadge {
+        display: none !important;
+      }
+
+      .print-shell {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      .print-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .wiki-content {
+        font-size: var(--print-size, 18pt) !important;
+        line-height: 1.85 !important;
+      }
+
+      .wiki-content table {
+        display: table !important;
+        overflow: visible !important;
+        font-size: var(--print-size, 18pt) !important;
+      }
+
+      .wiki-content a {
+        color: inherit !important;
+        text-decoration: none !important;
+      }
+
+      .wiki-content figure,
+      .wiki-content blockquote,
+      .wiki-content tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .print-attribution,
+      .wiki-content .toc sup {
+        display: none !important;
+      }
+
+      html,
+      body,
+      body[data-theme],
+      .print-paper {
+        background: var(--print-bg, #ffffff) !important;
+        color: var(--print-text, #111111) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body[data-theme] {
+        --text-main: var(--print-text, #111111) !important;
+        --heading-color: var(--print-heading, #111111) !important;
+        --bg-subtle: transparent;
+      }
+
+      .wiki-content * {
+        background: transparent !important;
+      }
+
+      .wiki-content table,
+      .wiki-content table * {
+        font-size: var(--print-size, 18pt) !important;
+      }
+
+      .wiki-content table sup.reference { display: none !important; }
+
+      .wiki-content table {
+        width: 100% !important;
+      }
+
+      .wiki-content th,
+      .wiki-content td {
+        padding: 4pt 6pt !important;
+        overflow-wrap: anywhere;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light" class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="no-print sticky top-0 z-40 border-b surface-paper backdrop-blur bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl accent-soft-bg flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate leading-tight">ဓမ္မ Wiki စာဖတ်စက်</h1>
+          <p class="text-xs text-muted truncate">Wikipedia · Wikisource · Wiktionary</p>
+        </div>
+      </div>
+
+      <!-- Reader Toolbar -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="toggleSidebarBtn" type="button" class="lg:hidden px-2.5 py-1.5 rounded-lg border surface-subtle text-xs font-medium hover:opacity-90" title="ရှာဖွေမှုနှင့် သိမ်းထားသည်များ">
+          စာရင်း
+        </button>
+
+        <div class="flex items-center rounded-lg border surface-subtle overflow-hidden" role="group" aria-label="Font size">
+          <button id="fontDecBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold hover:opacity-75" title="စာလုံးသေးရန်">A−</button>
+          <span id="fontSizeLabel" class="px-1.5 text-xs text-muted select-none">18</span>
+          <button id="fontIncBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold hover:opacity-75" title="စာလုံးကြီးရန်">A+</button>
+        </div>
+
+        <button id="themeBtn" type="button" class="px-2.5 py-1.5 rounded-lg border surface-subtle text-xs font-medium hover:opacity-90" title="စာဖတ်နောက်ခံပြောင်းရန်">
+          အလင်း
+        </button>
+
+        <button id="colorModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg border surface-subtle text-xs font-medium hover:opacity-90" title="ခေါင်းစဉ်/စာသား/နောက်ခံ အရောင်ရွေးရန်">
+          အရောင်
+        </button>
+
+        <button id="printBtn" type="button" class="px-3 py-1.5 rounded-lg accent-bg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="print-shell flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Sidebar: Search, Sources & Bookmarks -->
+    <aside id="sidebarPanel" class="no-print lg:col-span-4 space-y-4">
+      <div class="surface-paper border rounded-2xl p-4 shadow-sm space-y-3.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="sourceSelect" class="block text-xs font-medium text-muted mb-1">ရင်းမြစ် (Wiki)</label>
+            <select id="sourceSelect" class="w-full px-2.5 py-2 rounded-xl border surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
+              <option value="all" selected>အားလုံး (All)</option>
+              <option value="wikipedia">Wikipedia</option>
+              <option value="wikisource">Wikisource</option>
+              <option value="wiktionary">Wiktionary</option>
+            </select>
+          </div>
+          <div>
+            <label for="langSelect" class="block text-xs font-medium text-muted mb-1">ဘာသာစကား</label>
+            <select id="langSelect" class="w-full px-2.5 py-2 rounded-xl border surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
+              <option value="my">မြန်မာ (my)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="searchForm" class="flex gap-2">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="ဥပမာ - မင်္ဂလသုတ်၊ ဓမ္မပဒ..."
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl border surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+          />
+          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-sm font-semibold shrink-0 transition">
+            ရှာရန်
+          </button>
+        </form>
+
+        <!-- Quick Topic Suggestions -->
+        <div>
+          <p class="text-xs text-muted mb-1.5">အမြန်ရွေးချယ်ရန်</p>
+          <div id="suggestionsWrap" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Tabs: Results vs Bookmarks vs Custom Paste -->
+        <div class="flex border-b border-opacity-70" style="border-color: var(--border-soft);">
+          <button id="tabResultsBtn" type="button" class="flex-1 py-2 text-xs font-semibold border-b-2 transition" style="border-color: var(--accent); color: var(--accent);">
+            ရလဒ် <span id="resultsCount" class="ml-0.5 opacity-80"></span>
+          </button>
+          <button id="tabBookmarksBtn" type="button" class="flex-1 py-2 text-xs font-semibold border-b-2 border-transparent text-muted transition">
+            သိမ်းထား <span id="bookmarksCount" class="ml-0.5 opacity-80"></span>
+          </button>
+          <button id="tabCustomBtn" type="button" class="flex-1 py-2 text-xs font-semibold border-b-2 border-transparent text-muted transition">
+            ကိုယ်ပိုင်စာသား
+          </button>
+        </div>
+
+        <!-- Results / Bookmarks List -->
+        <div id="listContainer" class="max-h-[420px] overflow-y-auto space-y-2 pr-1"></div>
+
+        <!-- Custom Paste Article Form -->
+        <form id="customForm" class="hidden space-y-2.5">
+          <div>
+            <label for="customTitleInput" class="block text-xs font-medium text-muted mb-1">ခေါင်းစဉ်</label>
+            <input
+              id="customTitleInput"
+              type="text"
+              placeholder="ဥပမာ - ဆရာတော်ကြီး၏ ဩဝါဒကထာ"
+              class="w-full px-3 py-2 rounded-xl border surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+            />
+          </div>
+          <div>
+            <label for="customSourceInput" class="block text-xs font-medium text-muted mb-1">မူရင်း Website / Link (ထည့်လိုလျှင်)</label>
+            <input
+              id="customSourceInput"
+              type="url"
+              placeholder="https://example.com/article"
+              class="w-full px-3 py-2 rounded-xl border surface-subtle text-sm focus:outline-none focus:ring-2 focus:ring-amber-600"
+            />
+          </div>
+          <button id="importUrlBtn" type="button" class="w-full px-3 py-2 rounded-xl accent-bg text-xs font-semibold">
+            အပေါ်က Link မှ စာကို ယူမည်
+          </button>
+          <div>
+            <label for="customTextInput" class="block text-xs font-medium text-muted mb-1">စာသားအပြည့်အစုံ (Copy / Paste)</label>
+            <textarea
+              id="customTextInput"
+              rows="7"
+              placeholder="ဘယ် website က စာပဲဖြစ်ဖြစ် ဒီမှာ paste လုပ်ပါ။ စာပိုဒ်ခြားဖို့ Enter နှစ်ချက် ခေါက်ပေးပါ။"
+              class="w-full px-3 py-2 rounded-xl border surface-subtle text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-600 resize-y"
+            ></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 px-3 py-2 rounded-xl accent-bg text-xs font-semibold transition">
+              စာဖတ် & PDF အတွက် ပြသမည်
+            </button>
+            <button id="customClearBtn" type="button" class="px-3 py-2 rounded-xl border surface-subtle text-xs font-medium hover:opacity-80">
+              ရှင်းမည်
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Helper note -->
+      <div class="surface-subtle border rounded-2xl p-3.5 text-xs text-muted leading-relaxed">
+        <p class="font-semibold mb-1" style="color: var(--text-main);">PDF ထုတ်နည်း</p>
+        <p>စာဖတ်ပြီး <strong>Print / PDF</strong> ခလုတ်ကို နှိပ်ပါ။ Printer ရွေးချယ်ရာတွင် <strong>Save as PDF</strong> (စာရွက်အရွယ် A4) ကို ရွေးလိုက်ရုံဖြင့် မြန်မာစာ မပျက်ဘဲ PDF ရပါမည်။</p>
+      </div>
+    </aside>
+
+    <!-- Reader Main Panel -->
+    <main class="lg:col-span-8 min-w-0">
+      <article id="readerPaper" class="print-paper surface-paper border rounded-2xl p-5 sm:p-8 shadow-sm min-h-[540px]">
+
+        <!-- Welcome State -->
+        <div id="welcomeState" class="py-10 sm:py-14 text-center max-w-lg mx-auto space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl accent-soft-bg flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">တရားတော်နှင့် ကျမ်းဂန်များ ရှာဖွေဖတ်ရှုပါ</h2>
+          <p class="text-sm text-muted leading-relaxed">
+            <strong>Wikipedia</strong>၊ <strong>Wikisource</strong> နဲ့ <strong>Wiktionary</strong> ထဲက တရားတော်၊ သုတ္တန်၊ ဝေါဟာရတွေကို တိုက်ရိုက် ရှာဖွေဖတ်ရှုပြီး မူရင်းရင်းမြစ် link နဲ့တကွ A4 Print / PDF ထုတ်နိုင်ပါတယ်။
+          </p>
+          <div id="welcomeQuickLinks" class="pt-2 flex flex-wrap justify-center gap-2"></div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden py-20 text-center space-y-3">
+          <div class="w-9 h-9 mx-auto rounded-full border-4 border-t-transparent animate-spin" style="border-color: var(--border-soft); border-top-color: var(--accent);"></div>
+          <p class="text-sm text-muted">Wiki မှ စာသားများ ဆွဲယူနေပါသည်...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden py-14 text-center max-w-md mx-auto space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-full bg-red-100 text-red-700 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <h3 id="errorTitle" class="text-base font-bold">စာမျက်နှာ ဆွဲယူ၍ မရပါ</h3>
+          <p id="errorMessage" class="text-sm text-muted leading-relaxed"></p>
+          <div class="pt-1 flex justify-center gap-2">
+            <button id="retryBtn" type="button" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">ပြန်ကြိုးစားမည်</button>
+          </div>
+        </div>
+
+        <!-- Article View -->
+        <div id="articleView" class="hidden">
+          <div class="mb-5 pb-4 border-b" style="border-color: var(--border-soft);">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="articleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold accent-soft-bg"></span>
+              <span id="articleLangBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs text-muted border surface-subtle"></span>
+            </div>
+            <h2 id="articleTitle" class="text-2xl sm:text-3xl font-bold leading-snug mb-3" style="color: var(--heading-color);"></h2>
+
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <button id="bookmarkBtn" type="button" class="px-3 py-1.5 rounded-lg border surface-subtle text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
+                <svg id="bookmarkIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span id="bookmarkBtnText">သိမ်းထားမည်</span>
+              </button>
+
+              <button id="copyLinkBtn" type="button" class="px-3 py-1.5 rounded-lg border surface-subtle text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                <span>Link ကူးမည်</span>
+              </button>
+
+              <button id="telegramBtn" type="button" class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 hover:opacity-90" style="border-color: #229ED9; color: #197eb0; background-color: rgba(34, 158, 217, 0.08);">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+                </svg>
+                <span>Telegram ပို့မည်</span>
+              </button>
+
+              <button id="saveFileBtn" type="button" class="px-3 py-1.5 rounded-lg border surface-subtle text-xs font-semibold flex items-center gap-1.5 hover:opacity-90">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>ဖိုင်သိမ်းမည်</span>
+              </button>
+
+              <a id="originalLink" href="https://my.wikipedia.org" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border surface-subtle text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
+                <span>မူရင်း Wiki</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Parsed Wiki Body -->
+          <div id="articleBody" class="wiki-content"></div>
+
+          <!-- Attribution Footer (visible on screen and printed PDF) -->
+          <footer class="print-attribution mt-10 pt-4 border-t text-xs text-muted leading-relaxed" style="border-color: var(--border-soft);">
+            <p>
+              <strong>ရင်းမြစ် (Source):</strong>
+              <a id="footerSourceLink" href="https://my.wikipedia.org" target="_blank" rel="noopener noreferrer" class="underline accent-text break-all"></a>
+            </p>
+            <p class="mt-1">
+              လိုင်စင်: Creative Commons Attribution-ShareAlike (CC BY-SA) — ဓမ္မဒါန နှင့် ပညာရေးအတွက် လွတ်လပ်စွာ ပြန်လည်မျှဝေနိုင်ပါသည်။
+              <span id="printDateText" class="ml-1"></span>
+            </p>
+          </footer>
+        </div>
+
+      </article>
+    </main>
+  </div>
+
+  <!-- Custom Colors Modal -->
+  <div id="colorModal" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+    <div class="surface-paper border rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">စာဖတ်အရောင်များ စိတ်ကြိုက်ပြင်ရန်</h3>
+        <button id="closeColorModalBtn" type="button" class="text-muted hover:opacity-75 px-1.5 py-0.5 text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-center justify-between gap-3">
+          <span>ခေါင်းစဉ်အရောင်</span>
+          <input id="headingColorPicker" type="color" value="#1f1c18" class="w-10 h-8 rounded cursor-pointer border surface-subtle" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>စာသားအရောင်</span>
+          <input id="textColorPicker" type="color" value="#1f1c18" class="w-10 h-8 rounded cursor-pointer border surface-subtle" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>စာဖတ်နောက်ခံအရောင်</span>
+          <input id="bgColorPicker" type="color" value="#ffffff" class="w-10 h-8 rounded cursor-pointer border surface-subtle" />
+        </label>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-soft);">
+        <button id="resetColorsBtn" type="button" class="px-3 py-1.5 rounded-lg border surface-subtle text-xs font-medium hover:opacity-85">
+          မူလအရောင် ပြန်ထားမည်
+        </button>
+        <button id="doneColorsBtn" type="button" class="px-4 py-1.5 rounded-lg accent-bg text-xs font-semibold">
+          ပြီးပြီ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Telegram Modal -->
+  <div id="telegramModal" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+    <div class="surface-paper border rounded-2xl p-5 w-full max-w-md shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Telegram သို့ ပေးပို့သိမ်းဆည်းရန်</h3>
+        <button id="closeTelegramModalBtn" type="button" class="text-muted hover:opacity-75 px-1.5 py-0.5 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs text-muted leading-relaxed">
+          Bot Token မလိုဘဲ Telegram မှတဆင့် <strong>Saved Messages</strong> သို့မဟုတ် မိမိ Channel သို့ တိုက်ရိုက် မျှဝေသိမ်းဆည်းနိုင်ပါသည်။
+        </p>
+        <a id="telegramShareLink" href="https://t.me/share/url" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-2 transition hover:opacity-90" style="background-color: #229ED9;">
+          Telegram Share ဖွင့်၍ ပို့မည်
+        </a>
+      </div>
+
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--border-soft);">
+        <p class="text-xs font-semibold">PDF အစစ် တိုက်ရိုက် ပို့မည် (Cloudflare Worker)</p>
+        <input id="tgWorkerUrlInput" type="url" value="https://dhamma-libraryc-hannel.sback0065.workers.dev" placeholder="https://your-worker.workers.dev" class="w-full px-3 py-1.5 rounded-xl border surface-subtle text-xs focus:outline-none focus:ring-2 focus:ring-amber-600" />
+        <button id="tgWorkerPdfBtn" type="button" class="w-full py-2.5 rounded-xl accent-bg text-xs font-semibold transition">
+          PDF အစစ် Channel ပို့မည်
+        </button>
+      </div>
+
+      <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-soft);">
+        <p class="text-xs font-semibold">Bot ဖြင့် Channel ထဲ တိုက်ရိုက် ပို့မည် (Optional)</p>
+        <input id="tgBotTokenInput" type="password" placeholder="Bot Token (ဥပမာ 123456:ABC...)" class="w-full px-3 py-2 rounded-xl border surface-subtle text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <input id="tgChatIdInput" type="text" placeholder="Chat ID သို့မဟုတ် @channel_name" class="w-full px-3 py-2 rounded-xl border surface-subtle text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="tgBotSendBtn" type="button" class="px-3 py-2 rounded-xl border surface-subtle text-xs font-semibold hover:opacity-90">
+            စာသားပို့မည်
+          </button>
+          <button id="tgBotSendFileBtn" type="button" class="px-3 py-2 rounded-xl accent-bg text-xs font-semibold">
+            HTML ဖိုင်ပို့မည်
+          </button>
+        </div>
+        <button id="tgCopyTextBtn" type="button" class="w-full px-3 py-1.5 rounded-xl border surface-subtle text-xs font-medium hover:opacity-85">
+          စာသားကူးမည်
+        </button>
+        <p id="tgStatusText" class="text-xs text-muted min-h-[1rem]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save File Modal -->
+  <div id="saveFileModal" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+    <div class="surface-paper border rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">ဖိုင်အဖြစ် သိမ်းဆည်းရန် (Save File)</h3>
+        <button id="closeSaveFileModalBtn" type="button" class="text-muted hover:opacity-75 px-1.5 py-0.5 text-sm">✕</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        သိမ်းလိုက်သော ဖိုင်ကို ဖုန်း/ကွန်ပျူတာထဲ Offline ပြန်ဖတ်နိုင်သလို Telegram Channel ထဲသို့ ဖိုင်အဖြစ် တိုက်ရိုက် တင်နိုင်ပါသည်။
+      </p>
+      <div class="space-y-2">
+        <button id="downloadHtmlBtn" type="button" class="w-full py-2.5 px-4 rounded-xl accent-bg text-xs font-semibold flex items-center justify-between transition">
+          <span>HTML ဖိုင် (.html)</span>
+          <span class="opacity-85 font-normal">အရောင်/ဒီဇိုင်းအပြည့်</span>
+        </button>
+        <button id="downloadTxtBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border surface-subtle text-xs font-semibold flex items-center justify-between hover:opacity-90 transition">
+          <span>စာသားဖိုင် (.txt)</span>
+          <span class="text-muted font-normal">ရိုးရိုးစာသားသီးသန့်</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast no-print px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    (function () {
+      const SOURCES = {
+        wikipedia: { label: 'Wikipedia', domain: 'wikipedia.org' },
+        wikisource: { label: 'Wikisource', domain: 'wikisource.org' },
+        wiktionary: { label: 'Wiktionary', domain: 'wiktionary.org' },
+        custom: { label: 'ကိုယ်ပိုင်စာသား', domain: '' }
+      };
+
+      const SUGGESTIONS = {
+        my: {
+          all: ['မင်္ဂလသုတ်', 'မေတ္တာသုတ်', 'ဓမ္မပဒ', 'ရတနသုတ်', 'ဝိပဿနာ', 'ပရိတ်ကြီး', 'ဓမ္မစကြာ', 'အနတ္တလက္ခဏသုတ်', 'မဟာသတိပဋ္ဌာန်သုတ်', 'ပဋ္ဌာန်း', 'အဘိဓမ္မာ', 'မဂ္ဂင်ရှစ်ပါး', 'ဇာတက'],
+          wikipedia: ['မင်္ဂလသုတ်', 'မေတ္တာသုတ်', 'ပဋိစ္စသမုပ္ပါဒ်', 'ဝိပဿနာ', 'သစ္စာလေးပါး'],
+          wikisource: ['မင်္ဂလသုတ်', 'ဓမ္မပဒ', 'မေတ္တာသုတ်', 'ရတနသုတ်'],
+          wiktionary: ['ဓမ္မ', 'နိဗ္ဗာန်', 'သတိ', 'မေတ္တာ']
+        },
+        en: {
+          all: ['Mangala Sutta', 'Metta Sutta', 'Dhammapada', 'Vipassana', 'Four Noble Truths'],
+          wikipedia: ['Mangala Sutta', 'Metta Sutta', 'Dhammapada', 'Vipassana', 'Four Noble Truths'],
+          wikisource: ['Dhammapada', 'Mangala Sutta', 'Metta Sutta'],
+          wiktionary: ['dhamma', 'nibbana', 'vipassana', 'metta']
+        }
+      };
+
+      const THEMES = ['light', 'sepia', 'dark'];
+      const THEME_LABELS = { light: 'အလင်း', sepia: 'စာအုပ်', dark: 'အမှောင်' };
+      const STORAGE_KEY_BOOKMARKS = 'dhamma_wiki_bookmarks_v1';
+      const STORAGE_KEY_PREFS = 'dhamma_wiki_prefs_v1';
+      const STORAGE_KEY_TG = 'dhamma_wiki_tg_v1';
+
+      const state = {
+        source: 'all',
+        lang: 'my',
+        tab: 'results', // 'results' | 'bookmarks'
+        results: [],
+        bookmarks: loadJSON(STORAGE_KEY_BOOKMARKS, []),
+        currentArticle: null, // { title, displayTitle, source, lang, url }
+        lastAction: null,
+        fontSize: 18,
+        theme: 'sepia',
+        customColors: { heading: '', text: '', bg: '' }
+      };
+
+      const prefs = loadJSON(STORAGE_KEY_PREFS, null);
+      if (prefs) {
+        if (typeof prefs.fontSize === 'number') state.fontSize = Math.min(36, Math.max(13, prefs.fontSize));
+        if (prefs.v === 2 && THEMES.includes(prefs.theme)) state.theme = prefs.theme;
+        if (prefs.customColors && typeof prefs.customColors === 'object') {
+          state.customColors = {
+            heading: prefs.customColors.heading || '',
+            text: prefs.customColors.text || '',
+            bg: prefs.customColors.bg || ''
+          };
+        }
+      }
+
+      // DOM refs
+      const sourceSelect = document.getElementById('sourceSelect');
+      const langSelect = document.getElementById('langSelect');
+      const searchForm = document.getElementById('searchForm');
+      const searchInput = document.getElementById('searchInput');
+      const suggestionsWrap = document.getElementById('suggestionsWrap');
+      const welcomeQuickLinks = document.getElementById('welcomeQuickLinks');
+      const tabResultsBtn = document.getElementById('tabResultsBtn');
+      const tabBookmarksBtn = document.getElementById('tabBookmarksBtn');
+      const tabCustomBtn = document.getElementById('tabCustomBtn');
+      const resultsCount = document.getElementById('resultsCount');
+      const bookmarksCount = document.getElementById('bookmarksCount');
+      const listContainer = document.getElementById('listContainer');
+      const customForm = document.getElementById('customForm');
+      const customTitleInput = document.getElementById('customTitleInput');
+      const customSourceInput = document.getElementById('customSourceInput');
+      const customTextInput = document.getElementById('customTextInput');
+      const customClearBtn = document.getElementById('customClearBtn');
+      const sidebarPanel = document.getElementById('sidebarPanel');
+      const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+
+      const fontDecBtn = document.getElementById('fontDecBtn');
+      const fontIncBtn = document.getElementById('fontIncBtn');
+      const fontSizeLabel = document.getElementById('fontSizeLabel');
+      const themeBtn = document.getElementById('themeBtn');
+      const colorModalBtn = document.getElementById('colorModalBtn');
+      const colorModal = document.getElementById('colorModal');
+      const closeColorModalBtn = document.getElementById('closeColorModalBtn');
+      const headingColorPicker = document.getElementById('headingColorPicker');
+      const textColorPicker = document.getElementById('textColorPicker');
+      const bgColorPicker = document.getElementById('bgColorPicker');
+      const resetColorsBtn = document.getElementById('resetColorsBtn');
+      const doneColorsBtn = document.getElementById('doneColorsBtn');
+      const printBtn = document.getElementById('printBtn');
+      const telegramBtn = document.getElementById('telegramBtn');
+      const telegramModal = document.getElementById('telegramModal');
+      const closeTelegramModalBtn = document.getElementById('closeTelegramModalBtn');
+      const telegramShareLink = document.getElementById('telegramShareLink');
+      const tgBotTokenInput = document.getElementById('tgBotTokenInput');
+      const tgChatIdInput = document.getElementById('tgChatIdInput');
+      const tgCopyTextBtn = document.getElementById('tgCopyTextBtn');
+      const tgBotSendBtn = document.getElementById('tgBotSendBtn');
+      const tgBotSendFileBtn = document.getElementById('tgBotSendFileBtn');
+      const tgWorkerUrlInput = document.getElementById('tgWorkerUrlInput');
+      const tgWorkerPdfBtn = document.getElementById('tgWorkerPdfBtn');
+      const tgStatusText = document.getElementById('tgStatusText');
+      const saveFileBtn = document.getElementById('saveFileBtn');
+      const saveFileModal = document.getElementById('saveFileModal');
+      const closeSaveFileModalBtn = document.getElementById('closeSaveFileModalBtn');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+
+      const welcomeState = document.getElementById('welcomeState');
+      const loadingState = document.getElementById('loadingState');
+      const errorState = document.getElementById('errorState');
+      const errorTitle = document.getElementById('errorTitle');
+      const errorMessage = document.getElementById('errorMessage');
+      const retryBtn = document.getElementById('retryBtn');
+      const articleView = document.getElementById('articleView');
+
+      const articleBadge = document.getElementById('articleBadge');
+      const articleLangBadge = document.getElementById('articleLangBadge');
+      const articleTitle = document.getElementById('articleTitle');
+      const articleBody = document.getElementById('articleBody');
+      const bookmarkBtn = document.getElementById('bookmarkBtn');
+      const bookmarkBtnText = document.getElementById('bookmarkBtnText');
+      const bookmarkIcon = document.getElementById('bookmarkIcon');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const originalLink = document.getElementById('originalLink');
+      const footerSourceLink = document.getElementById('footerSourceLink');
+      const printDateText = document.getElementById('printDateText');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore storage errors in restricted contexts
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function apiBase(source, lang) {
+        return `https://${lang}.${SOURCES[source].domain}/w/api.php`;
+      }
+
+      function wikiPageUrl(source, lang, title) {
+        const slug = encodeURIComponent(title.replace(/ /g, '_'));
+        return `https://${lang}.${SOURCES[source].domain}/wiki/${slug}`;
+      }
+
+      function applyPreferences() {
+        document.documentElement.style.setProperty('--reader-font-size', state.fontSize + 'px');
+        fontSizeLabel.textContent = String(state.fontSize);
+        document.body.setAttribute('data-theme', state.theme);
+        themeBtn.textContent = THEME_LABELS[state.theme] || 'အလင်း';
+
+        const root = document.body.style;
+        if (state.customColors.heading) root.setProperty('--heading-color', state.customColors.heading);
+        else root.removeProperty('--heading-color');
+        if (state.customColors.text) root.setProperty('--text-main', state.customColors.text);
+        else root.removeProperty('--text-main');
+        if (state.customColors.bg) root.setProperty('--bg-paper', state.customColors.bg);
+        else root.removeProperty('--bg-paper');
+
+        // Print/PDF တွင် နောက်ခံအဖြူ၊ စာသားအမည်း (ကိုယ်တိုင်ရွေးထားသော စာအရောင်ရှိလျှင် ထိုအရောင်)
+        document.documentElement.style.setProperty('--print-size', state.fontSize + 'pt');
+        root.setProperty('--print-bg', state.customColors.bg || '#ffffff');
+        root.setProperty('--print-text', state.customColors.text || '#111111');
+        root.setProperty('--print-heading', state.customColors.heading || '#111111');
+
+        saveJSON(STORAGE_KEY_PREFS, {
+          v: 2,
+          fontSize: state.fontSize,
+          theme: state.theme,
+          customColors: state.customColors
+        });
+      }
+
+      function setView(viewName) {
+        welcomeState.classList.toggle('hidden', viewName !== 'welcome');
+        loadingState.classList.toggle('hidden', viewName !== 'loading');
+        errorState.classList.toggle('hidden', viewName !== 'error');
+        articleView.classList.toggle('hidden', viewName !== 'article');
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function renderSuggestions() {
+        const list = (SUGGESTIONS[state.lang] && SUGGESTIONS[state.lang][state.source]) || [];
+        suggestionsWrap.innerHTML = '';
+        list.forEach((term) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-full text-xs border surface-subtle hover:opacity-80 transition';
+          btn.textContent = term;
+          btn.addEventListener('click', () => {
+            searchInput.value = term;
+            performSearch(term, true);
+          });
+          suggestionsWrap.appendChild(btn);
+        });
+
+        welcomeQuickLinks.innerHTML = '';
+        list.slice(0, 4).forEach((term) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium accent-soft-bg hover:opacity-85 transition';
+          btn.textContent = term;
+          btn.addEventListener('click', () => {
+            searchInput.value = term;
+            if (state.source === 'all') {
+              performSearch(term, true);
+            } else {
+              loadArticle(term, state.source, state.lang);
+            }
+          });
+          welcomeQuickLinks.appendChild(btn);
+        });
+      }
+
+      function updateTabStyles() {
+        const isResults = state.tab === 'results';
+        const isBookmarks = state.tab === 'bookmarks';
+        const isCustom = state.tab === 'custom';
+
+        tabResultsBtn.style.borderColor = isResults ? 'var(--accent)' : 'transparent';
+        tabResultsBtn.style.color = isResults ? 'var(--accent)' : 'var(--text-muted)';
+        tabBookmarksBtn.style.borderColor = isBookmarks ? 'var(--accent)' : 'transparent';
+        tabBookmarksBtn.style.color = isBookmarks ? 'var(--accent)' : 'var(--text-muted)';
+        tabCustomBtn.style.borderColor = isCustom ? 'var(--accent)' : 'transparent';
+        tabCustomBtn.style.color = isCustom ? 'var(--accent)' : 'var(--text-muted)';
+
+        listContainer.classList.toggle('hidden', isCustom);
+        customForm.classList.toggle('hidden', !isCustom);
+
+        resultsCount.textContent = state.results.length ? `(${state.results.length})` : '';
+        bookmarksCount.textContent = state.bookmarks.length ? `(${state.bookmarks.length})` : '';
+      }
+
+      function renderList() {
+        updateTabStyles();
+        if (state.tab === 'custom') return;
+        listContainer.innerHTML = '';
+
+        if (state.tab === 'results') {
+          if (!state.results.length) {
+            listContainer.innerHTML = `<p class="text-xs text-muted text-center py-8">ရှာဖွေလိုသော ခေါင်းစဉ်ကို ရိုက်ထည့်၍ ရှာဖွေပါ။</p>`;
+            return;
+          }
+          state.results.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left p-3 rounded-xl border surface-subtle hover:opacity-90 transition block';
+            const isActive = state.currentArticle &&
+              state.currentArticle.title === item.title &&
+              state.currentArticle.source === item.source &&
+              state.currentArticle.lang === item.lang;
+            if (isActive) {
+              btn.style.borderColor = 'var(--accent)';
+              btn.style.backgroundColor = 'var(--accent-soft)';
+            }
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-start justify-between gap-2';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-sm font-semibold leading-snug min-w-0';
+            titleEl.textContent = item.title;
+
+            const badgeEl = document.createElement('span');
+            badgeEl.className = 'shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold accent-soft-bg';
+            badgeEl.textContent = SOURCES[item.source]?.label || item.source;
+
+            topRow.appendChild(titleEl);
+            topRow.appendChild(badgeEl);
+
+            const snippetEl = document.createElement('p');
+            snippetEl.className = 'text-xs text-muted mt-1 line-clamp-2 leading-relaxed';
+            snippetEl.textContent = stripHtml(item.snippet);
+
+            btn.appendChild(topRow);
+            if (snippetEl.textContent) btn.appendChild(snippetEl);
+            btn.addEventListener('click', () => loadArticle(item.title, item.source, item.lang));
+            listContainer.appendChild(btn);
+          });
+        } else {
+          if (!state.bookmarks.length) {
+            listContainer.innerHTML = `<p class="text-xs text-muted text-center py-8">သိမ်းထားသော စာမျက်နှာ မရှိသေးပါ။</p>`;
+            return;
+          }
+          state.bookmarks.forEach((bm) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-start justify-between gap-2 p-3 rounded-xl border surface-subtle';
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'flex-1 text-left min-w-0';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-sm font-semibold truncate';
+            titleEl.textContent = bm.displayTitle || bm.title;
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'text-xs text-muted mt-0.5';
+            metaEl.textContent = bm.source === 'custom'
+              ? 'ကိုယ်ပိုင်စာသား'
+              : `${SOURCES[bm.source]?.label || bm.source} · ${bm.lang === 'my' ? 'မြန်မာ' : 'EN'}`;
+
+            openBtn.appendChild(titleEl);
+            openBtn.appendChild(metaEl);
+            openBtn.addEventListener('click', () => {
+              if (bm.source === 'custom') {
+                renderCustomArticle(bm.displayTitle || bm.title, bm.url || '', bm.customText || '');
+              } else {
+                loadArticle(bm.title, bm.source, bm.lang);
+              }
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'text-xs text-muted hover:text-red-600 px-1.5 py-0.5 shrink-0';
+            delBtn.title = 'ဖယ်ရှားရန်';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => {
+              state.bookmarks = state.bookmarks.filter((x) => x.id !== bm.id);
+              saveJSON(STORAGE_KEY_BOOKMARKS, state.bookmarks);
+              renderList();
+              updateBookmarkButton();
+              showToast('သိမ်းထားသည့်စာရင်းမှ ဖယ်ရှားပြီးပါပြီ');
+            });
+
+            row.appendChild(openBtn);
+            row.appendChild(delBtn);
+            listContainer.appendChild(row);
+          });
+        }
+      }
+
+      function bookmarkId(source, lang, title) {
+        return `${source}:${lang}:${title}`;
+      }
+
+      function isBookmarked(article) {
+        if (!article) return false;
+        const id = bookmarkId(article.source, article.lang, article.title);
+        return state.bookmarks.some((b) => b.id === id);
+      }
+
+      function updateBookmarkButton() {
+        const saved = isBookmarked(state.currentArticle);
+        bookmarkBtnText.textContent = saved ? 'သိမ်းထားပြီး' : 'သိမ်းထားမည်';
+        bookmarkIcon.setAttribute('fill', saved ? 'currentColor' : 'none');
+        bookmarkBtn.classList.toggle('accent-text', saved);
+      }
+
+      async function performSearch(query, openFirst = false) {
+        const trimmed = (query || '').trim();
+        if (!trimmed) return;
+        const source = state.source;
+        const lang = state.lang;
+        state.tab = 'results';
+        state.lastAction = () => performSearch(trimmed, openFirst);
+
+        listContainer.innerHTML = `<p class="text-xs text-muted text-center py-6">ရှာဖွေနေပါသည်...</p>`;
+
+        try {
+          const targets = source === 'all'
+            ? ['wikipedia', 'wikisource', 'wiktionary']
+            : [source];
+          const perLimit = source === 'all' ? 15 : 30;
+
+          const settled = await Promise.allSettled(
+            targets.map(async (src) => {
+              const url = `${apiBase(src, lang)}?action=query&list=search&srsearch=${encodeURIComponent(trimmed)}&srlimit=${perLimit}&format=json&origin=*`;
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = await res.json();
+              return (data?.query?.search || []).map((it) => ({
+                title: it.title,
+                snippet: it.snippet || '',
+                source: src,
+                lang
+              }));
+            })
+          );
+
+          const items = [];
+          let anyOk = false;
+          settled.forEach((r) => {
+            if (r.status === 'fulfilled') {
+              anyOk = true;
+              items.push(...r.value);
+            }
+          });
+          if (!anyOk) throw new Error('All wiki requests failed');
+
+          state.results = items;
+          renderList();
+
+          if (!items.length) {
+            listContainer.innerHTML = `<p class="text-xs text-muted text-center py-8">“${trimmed}” နှင့် ကိုက်ညီသော စာမျက်နှာ မတွေ့ပါ။ တခြားစကားလုံး သို့မဟုတ် ဘာသာစကား ပြောင်းရှာကြည့်ပါ။</p>`;
+          } else if (openFirst) {
+            loadArticle(items[0].title, items[0].source, items[0].lang);
+          }
+        } catch (err) {
+          listContainer.innerHTML = `<p class="text-xs text-red-600 text-center py-6">ရှာဖွေ၍ မရပါ။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ပြန်ကြိုးစားပါ။</p>`;
+        }
+      }
+
+      function sanitizeAndFixWikiHtml(rawHtml, source, lang) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = rawHtml;
+
+        // Remove unsafe or noisy elements
+        wrapper.querySelectorAll('script, style, .mw-editsection, .noprint, .navbox, .vertical-navbox, .catlinks, .mw-jump-link, .ambox').forEach((el) => el.remove());
+
+        // Fix protocol-relative image URLs & lazy attributes
+        wrapper.querySelectorAll('img').forEach((img) => {
+          const src = img.getAttribute('src') || '';
+          if (src.startsWith('//')) img.setAttribute('src', 'https:' + src);
+          else if (src.startsWith('/')) img.setAttribute('src', `https://${lang}.${SOURCES[source].domain}${src}`);
+          const srcset = img.getAttribute('srcset');
+          if (srcset) {
+            img.setAttribute('srcset', srcset.replace(/(^|\s)\/\//g, '$1https://'));
+          }
+          img.removeAttribute('width');
+          img.removeAttribute('height');
+          img.setAttribute('loading', 'lazy');
+        });
+
+        // Rewrite links: internal wiki links load in-app, external open safely in new tab
+        wrapper.querySelectorAll('a').forEach((a) => {
+          const href = a.getAttribute('href') || '';
+          if (!href || href.startsWith('#')) return;
+
+          if (href.startsWith('/wiki/')) {
+            const rawTitle = href.slice(6).split('#')[0];
+            if (rawTitle && !rawTitle.includes(':')) {
+              const decoded = decodeURIComponent(rawTitle).replace(/_/g, ' ');
+              a.setAttribute('href', '#');
+              a.setAttribute('data-wiki-title', decoded);
+              a.setAttribute('data-wiki-source', source);
+              a.setAttribute('data-wiki-lang', lang);
+              return;
+            }
+          }
+
+          if (href.startsWith('//')) {
+            a.setAttribute('href', 'https:' + href);
+          } else if (href.startsWith('/')) {
+            a.setAttribute('href', `https://${lang}.${SOURCES[source].domain}${href}`);
+          }
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        });
+
+        return wrapper.innerHTML;
+      }
+
+      async function loadArticle(title, source, lang) {
+        state.lastAction = () => loadArticle(title, source, lang);
+        setView('loading');
+
+        try {
+          const url = `${apiBase(source, lang)}?action=parse&page=${encodeURIComponent(title)}&prop=text|displaytitle&redirects=1&format=json&origin=*`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          if (data.error) {
+            throw new Error(data.error.info || 'Article not found');
+          }
+
+          const parse = data.parse;
+          const resolvedTitle = parse?.title || title;
+          const displayTitleText = stripHtml(parse?.displaytitle || resolvedTitle) || resolvedTitle;
+          const rawHtml = parse?.text?.['*'] || '';
+          const pageUrl = wikiPageUrl(source, lang, resolvedTitle);
+
+          state.currentArticle = {
+            title: resolvedTitle,
+            displayTitle: displayTitleText,
+            source,
+            lang,
+            url: pageUrl
+          };
+
+          articleBadge.textContent = SOURCES[source].label;
+          articleLangBadge.textContent = lang === 'my' ? 'မြန်မာ' : 'English';
+          articleTitle.textContent = displayTitleText;
+          articleBody.innerHTML = sanitizeAndFixWikiHtml(rawHtml, source, lang);
+          markPrintSkip();
+          markTocSkip();
+          originalLink.href = pageUrl;
+          originalLink.classList.remove('hidden');
+          copyLinkBtn.classList.remove('hidden');
+          footerSourceLink.href = pageUrl;
+          footerSourceLink.textContent = pageUrl;
+          printDateText.textContent = `· ရိုက်နှိပ်ရက်: ${new Date().toLocaleDateString('en-GB')}`;
+
+          updateBookmarkButton();
+          renderList();
+          setView('article');
+
+          // Scroll gently to article on mobile/narrow view
+          if (window.innerWidth < 1024) {
+            document.getElementById('readerPaper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } catch (err) {
+          errorTitle.textContent = 'စာမျက်နှာ ဆွဲယူ၍ မရပါ';
+          errorMessage.textContent = `${title} ကို ${SOURCES[source].label} (${lang}) တွင် မတွေ့ပါ သို့မဟုတ် အင်တာနက်ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။`;
+          setView('error');
+        }
+      }
+
+      function renderCustomArticle(title, sourceUrl, bodyText) {
+        const cleanTitle = (title || '').trim() || 'ကိုယ်ပိုင်စာမူ';
+        const cleanUrl = (sourceUrl || '').trim();
+        const safeUrl = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : '';
+        const rawText = (bodyText || '').trim();
+        if (!rawText) {
+          showToast('ဖတ်ရှုမည့် စာသားကို အရင်ထည့်ပေးပါ');
+          return;
+        }
+
+        state.currentArticle = {
+          title: cleanTitle,
+          displayTitle: cleanTitle,
+          source: 'custom',
+          lang: state.lang,
+          url: safeUrl,
+          customText: rawText
+        };
+
+        articleBadge.textContent = 'ကိုယ်ပိုင်စာသား';
+        articleLangBadge.textContent = 'Paste / Custom';
+        articleTitle.textContent = cleanTitle;
+
+        articleBody.innerHTML = '';
+        const blocks = rawText.split(/\n\s*\n+/);
+        blocks.forEach((block) => {
+          const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+          if (!lines.length) return;
+          const first = lines[0];
+          if (first.startsWith('## ')) {
+            const h2 = document.createElement('h2');
+            h2.textContent = first.slice(3).trim();
+            articleBody.appendChild(h2);
+            if (lines.length > 1) {
+              const p = document.createElement('p');
+              p.textContent = lines.slice(1).join(' ');
+              articleBody.appendChild(p);
+            }
+          } else {
+            const p = document.createElement('p');
+            lines.forEach((line, idx) => {
+              if (idx > 0) p.appendChild(document.createElement('br'));
+              p.appendChild(document.createTextNode(line));
+            });
+            articleBody.appendChild(p);
+          }
+        });
+
+        markPrintSkip();
+
+        if (safeUrl) {
+          originalLink.href = safeUrl;
+          originalLink.classList.remove('hidden');
+          copyLinkBtn.classList.remove('hidden');
+          footerSourceLink.href = safeUrl;
+          footerSourceLink.textContent = safeUrl;
+          footerSourceLink.classList.remove('hidden');
+        } else {
+          originalLink.classList.add('hidden');
+          copyLinkBtn.classList.add('hidden');
+          footerSourceLink.textContent = 'ကိုယ်ပိုင်စာသား (User-supplied text)';
+          footerSourceLink.removeAttribute('href');
+        }
+
+        printDateText.textContent = `· ရိုက်နှိပ်ရက်: ${new Date().toLocaleDateString('en-GB')}`;
+        updateBookmarkButton();
+        renderList();
+        setView('article');
+
+        if (window.innerWidth < 1024) {
+          document.getElementById('readerPaper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // Event bindings
+      sourceSelect.addEventListener('change', () => {
+        state.source = sourceSelect.value;
+        state.results = [];
+        renderSuggestions();
+        renderList();
+      });
+
+      langSelect.addEventListener('change', () => {
+        state.lang = langSelect.value;
+        state.results = [];
+        searchInput.placeholder = state.lang === 'my'
+          ? 'ဥပမာ - မင်္ဂလသုတ်၊ ဓမ္မပဒ...'
+          : 'e.g. Mangala Sutta, Dhammapada...';
+        renderSuggestions();
+        renderList();
+      });
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        performSearch(searchInput.value, false);
+      });
+
+      tabResultsBtn.addEventListener('click', () => {
+        state.tab = 'results';
+        renderList();
+      });
+
+      tabBookmarksBtn.addEventListener('click', () => {
+        state.tab = 'bookmarks';
+        renderList();
+      });
+
+      tabCustomBtn.addEventListener('click', () => {
+        state.tab = 'custom';
+        updateTabStyles();
+      });
+
+      // Website / Blogger မှ စာယူခြင်း
+      const KEEP_TAGS = new Set(['P','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','BR','STRONG','EM','B','I','U','TABLE','THEAD','TBODY','TR','TD','TH','IMG','A','PRE','SUP','SUB','DIV','SPAN','FIGURE','FIGCAPTION']);
+      const DROP_SELECTOR = 'script,style,noscript,template,iframe,object,embed,form,nav,header,footer,aside,button,input,select,textarea,svg,.sharedaddy,.jp-relatedposts,.comments,#comments,.post-footer,.navigation';
+
+      // ခွင့်ပြုထားသော tag/attribute များကိုသာ ကူးယူသည် (လုံခြုံရေးအတွက်)
+      function copyClean(from, to, baseUrl) {
+        from.childNodes.forEach((node) => {
+          if (node.nodeType === 3) { to.appendChild(document.createTextNode(node.textContent)); return; }
+          if (node.nodeType !== 1) return;
+          const tag = node.tagName.toUpperCase();
+          if (!KEEP_TAGS.has(tag)) { copyClean(node, to, baseUrl); return; }
+          const el = document.createElement(tag);
+          const attr = tag === 'A' ? 'href' : tag === 'IMG' ? 'src' : '';
+          if (attr) {
+            const raw = node.getAttribute('data-src') || node.getAttribute(attr);
+            try {
+              const u = new URL(raw || '', baseUrl);
+              if (raw && /^https?:$/.test(u.protocol)) el.setAttribute(attr, u.href);
+            } catch (e) {}
+          }
+          ['colspan', 'rowspan'].forEach((n) => { if (node.hasAttribute(n)) el.setAttribute(n, node.getAttribute(n)); });
+          copyClean(node, el, baseUrl);
+          to.appendChild(el);
+        });
+      }
+
+      async function fetchPage(url) {
+        // WordPress site များအတွက်
+        try {
+          const u = new URL(url);
+          const slug = u.pathname.split('/').filter(Boolean).pop();
+          if (slug) {
+            for (const type of ['posts', 'pages']) {
+              const res = await fetch(`${u.origin}/wp-json/wp/v2/${type}?slug=${slug}`);
+              if (!res.ok) break;
+              const list = await res.json();
+              if (list[0]) return { title: list[0].title.rendered, html: list[0].content.rendered };
+            }
+          }
+        } catch (e) {}
+        // အခြား website များ (Cloudflare Worker မှတဆင့်)
+        const worker = tgWorkerUrlInput.value.trim();
+        const res = await fetch(`${worker}?url=${encodeURIComponent(url)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return { title: '', html: await res.text() };
+      }
+
+      document.getElementById('importUrlBtn').addEventListener('click', async () => {
+        const url = customSourceInput.value.trim();
+        if (!/^https?:\/\//i.test(url)) { showToast('https:// နဲ့စတဲ့ link ထည့်ပေးပါ'); return; }
+        showToast('စာကို ယူနေပါသည်...');
+        try {
+          const page = await fetchPage(url);
+          const doc = new DOMParser().parseFromString(page.html, 'text/html');
+          doc.querySelectorAll(DROP_SELECTOR).forEach((el) => el.remove());
+          let root = null;
+          for (const sel of ['.post-body', '.entry-content', '.post-content', 'article', 'main']) {
+            const found = [...doc.querySelectorAll(sel)].sort((x, y) => y.textContent.length - x.textContent.length)[0];
+            if (found && found.textContent.trim().length > 200) { root = found; break; }
+          }
+          const box = document.createElement('div');
+          copyClean(root || doc.body, box, url);
+          const text = box.textContent.trim();
+          if (!text) throw new Error('empty');
+          const heading = doc.querySelector('.post-title, .entry-title, h1');
+          const title = stripHtml(page.title) || customTitleInput.value.trim() || (heading && heading.textContent.trim()) || doc.title || url;
+          renderCustomArticle(title, url, text);
+          articleBody.innerHTML = box.innerHTML;
+          state.currentArticle.customText = box.innerText || text;
+          markPrintSkip();
+        } catch (err) {
+          showToast('ဒီ link မှ စာယူ၍ မရပါ — စာကို copy/paste လုပ်ပါ');
+        }
+      });
+
+      customForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        renderCustomArticle(customTitleInput.value, customSourceInput.value, customTextInput.value);
+      });
+
+      customClearBtn.addEventListener('click', () => {
+        customTitleInput.value = '';
+        customSourceInput.value = '';
+        customTextInput.value = '';
+        showToast('စာသားကွက်လပ်များကို ရှင်းလင်းပြီးပါပြီ');
+      });
+
+      toggleSidebarBtn.addEventListener('click', () => {
+        sidebarPanel.classList.toggle('hidden');
+      });
+
+      fontDecBtn.addEventListener('click', () => {
+        state.fontSize = Math.max(13, state.fontSize - 1);
+        applyPreferences();
+      });
+
+      fontIncBtn.addEventListener('click', () => {
+        state.fontSize = Math.min(36, state.fontSize + 1);
+        applyPreferences();
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const nextIdx = (THEMES.indexOf(state.theme) + 1) % THEMES.length;
+        state.theme = THEMES[nextIdx];
+        applyPreferences();
+      });
+
+      colorModalBtn.addEventListener('click', () => {
+        const cs = getComputedStyle(document.body);
+        headingColorPicker.value = state.customColors.heading || rgbToHex(cs.getPropertyValue('--heading-color').trim()) || '#1f1c18';
+        textColorPicker.value = state.customColors.text || rgbToHex(cs.getPropertyValue('--text-main').trim()) || '#1f1c18';
+        bgColorPicker.value = state.customColors.bg || rgbToHex(cs.getPropertyValue('--bg-paper').trim()) || '#ffffff';
+        colorModal.classList.remove('hidden');
+      });
+
+      function rgbToHex(val) {
+        if (!val) return '';
+        if (val.startsWith('#') && (val.length === 7 || val.length === 4)) return val.length === 7 ? val : '';
+        const m = val.match(/\d+/g);
+        if (!m || m.length < 3) return '';
+        return '#' + m.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+      }
+
+      headingColorPicker.addEventListener('input', () => {
+        state.customColors.heading = headingColorPicker.value;
+        applyPreferences();
+      });
+      textColorPicker.addEventListener('input', () => {
+        state.customColors.text = textColorPicker.value;
+        applyPreferences();
+      });
+      bgColorPicker.addEventListener('input', () => {
+        state.customColors.bg = bgColorPicker.value;
+        applyPreferences();
+      });
+      resetColorsBtn.addEventListener('click', () => {
+        state.customColors = { heading: '', text: '', bg: '' };
+        applyPreferences();
+        colorModal.classList.add('hidden');
+        showToast('မူလအရောင်များ ပြန်ထားပြီးပါပြီ');
+      });
+      closeColorModalBtn.addEventListener('click', () => colorModal.classList.add('hidden'));
+      doneColorsBtn.addEventListener('click', () => colorModal.classList.add('hidden'));
+      colorModal.addEventListener('click', (e) => {
+        if (e.target === colorModal) colorModal.classList.add('hidden');
+      });
+
+      function buildTelegramMessage() {
+        if (!state.currentArticle) return '';
+        const title = state.currentArticle.displayTitle || state.currentArticle.title;
+        const url = state.currentArticle.url || '';
+        const plain = (articleBody.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+        const header = `${title}\n\n`;
+        const footer = url ? `\n\nရင်းမြစ်: ${url}` : '';
+        const maxBody = Math.max(200, 3800 - header.length - footer.length);
+        const body = plain.length > maxBody ? plain.slice(0, maxBody) + '...' : plain;
+        return header + body + footer;
+      }
+
+      telegramBtn.addEventListener('click', () => {
+        if (!state.currentArticle) {
+          showToast('အရင်ဆုံး ပို့မည့် စာမျက်နှာတစ်ခု ရွေးပါ');
+          return;
+        }
+        const savedTg = loadJSON(STORAGE_KEY_TG, {});
+        tgBotTokenInput.value = savedTg.token || '';
+        tgChatIdInput.value = savedTg.chatId || '';
+        tgWorkerUrlInput.value = savedTg.workerUrl || 'https://dhamma-libraryc-hannel.sback0065.workers.dev';
+        tgStatusText.textContent = '';
+
+        const title = state.currentArticle.displayTitle || state.currentArticle.title;
+        const url = state.currentArticle.url || '';
+        const preview = (articleBody.innerText || '').trim().slice(0, 300);
+        const shareText = preview ? `${title}\n\n${preview}...` : title;
+        telegramShareLink.href = `https://t.me/share/url?url=${encodeURIComponent(url || 'https://my.wikipedia.org')}&text=${encodeURIComponent(shareText)}`;
+        telegramModal.classList.remove('hidden');
+      });
+
+      closeTelegramModalBtn.addEventListener('click', () => telegramModal.classList.add('hidden'));
+      telegramModal.addEventListener('click', (e) => {
+        if (e.target === telegramModal) telegramModal.classList.add('hidden');
+      });
+
+      tgCopyTextBtn.addEventListener('click', () => {
+        const text = buildTelegramMessage();
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Telegram ပို့ရန် စာသားကူးယူပြီးပါပြီ'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      tgBotSendBtn.addEventListener('click', async () => {
+        const token = tgBotTokenInput.value.trim();
+        const chatId = tgChatIdInput.value.trim();
+        if (!token || !chatId) {
+          tgStatusText.textContent = 'Bot Token နှင့် Chat ID ထည့်ပေးပါ။';
+          tgStatusText.style.color = '#dc2626';
+          return;
+        }
+        saveJSON(STORAGE_KEY_TG, { token, chatId, workerUrl: tgWorkerUrlInput.value.trim() });
+        const message = buildTelegramMessage();
+        tgStatusText.textContent = 'Telegram သို့ ပေးပို့နေပါသည်...';
+        tgStatusText.style.color = 'var(--text-muted)';
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: message,
+              disable_web_page_preview: false
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            tgStatusText.textContent = 'Telegram သို့ အောင်မြင်စွာ ပို့ပြီးပါပြီ။';
+            tgStatusText.style.color = '#15803d';
+            showToast('Telegram သို့ ပို့ပြီးပါပြီ');
+          } else {
+            tgStatusText.textContent = data.description || 'ပို့၍ မရပါ။ Token/Chat ID စစ်ဆေးပါ။';
+            tgStatusText.style.color = '#dc2626';
+          }
+        } catch (err) {
+          tgStatusText.textContent = 'ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။';
+          tgStatusText.style.color = '#dc2626';
+        }
+      });
+
+      printBtn.addEventListener('click', () => {
+        if (!state.currentArticle) {
+          showToast('အရင်ဆုံး ဖတ်ရှုမည့် စာမျက်နှာတစ်ခု ရွေးပါ');
+          return;
+        }
+        let opened = false;
+        try {
+          if (typeof window.print === 'function') {
+            showToast('Print စာမျက်နှာ ဖွင့်နေပါသည်...');
+            window.print();
+            opened = true;
+          }
+        } catch (err) {
+          opened = false;
+        }
+        if (!opened) {
+          // Fallback: open clean printable document in a new tab
+          try {
+            const w = window.open('', '_blank');
+            if (w && w.document) {
+              w.document.open();
+              w.document.write(buildExportHtmlDoc(true));
+              w.document.close();
+              setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
+              return;
+            }
+          } catch (e) {}
+          showToast('Print ဖွင့်၍မရပါ — “ဖိုင်သိမ်းမည်” → HTML သိမ်းပြီး Chrome မှ Print ထုတ်ပါ');
+        }
+      });
+
+      retryBtn.addEventListener('click', () => {
+        if (typeof state.lastAction === 'function') state.lastAction();
+      });
+
+      bookmarkBtn.addEventListener('click', () => {
+        if (!state.currentArticle) return;
+        const art = state.currentArticle;
+        const id = bookmarkId(art.source, art.lang, art.title);
+        const exists = state.bookmarks.some((b) => b.id === id);
+        if (exists) {
+          state.bookmarks = state.bookmarks.filter((b) => b.id !== id);
+          showToast('သိမ်းထားသည့်စာရင်းမှ ဖယ်ရှားပြီးပါပြီ');
+        } else {
+          const bmEntry = {
+            id,
+            title: art.title,
+            displayTitle: art.displayTitle,
+            source: art.source,
+            lang: art.lang,
+            url: art.url
+          };
+          if (art.source === 'custom') bmEntry.customText = art.customText;
+          state.bookmarks.unshift(bmEntry);
+          showToast('သိမ်းထားသည့်စာရင်းထဲ ထည့်ပြီးပါပြီ');
+        }
+        saveJSON(STORAGE_KEY_BOOKMARKS, state.bookmarks);
+        updateBookmarkButton();
+        renderList();
+      });
+
+      copyLinkBtn.addEventListener('click', () => {
+        if (!state.currentArticle) return;
+        const text = state.currentArticle.url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('မူရင်း Wiki link ကို ကူးယူပြီးပါပြီ'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('မူရင်း Wiki link ကို ကူးယူပြီးပါပြီ');
+        } catch (e) {
+          showToast('Link ကူးယူ၍ မရပါ');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function makeSafeFilename(title, ext) {
+        const base = (title || 'dhamma-article').trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60);
+        return `${base || 'dhamma-article'}.${ext}`;
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      saveFileBtn.addEventListener('click', () => {
+        if (!state.currentArticle) {
+          showToast('အရင်ဆုံး သိမ်းမည့် စာမျက်နှာတစ်ခု ရွေးပါ');
+          return;
+        }
+        saveFileModal.classList.remove('hidden');
+      });
+
+      closeSaveFileModalBtn.addEventListener('click', () => saveFileModal.classList.add('hidden'));
+      saveFileModal.addEventListener('click', (e) => {
+        if (e.target === saveFileModal) saveFileModal.classList.add('hidden');
+      });
+
+      // အညွှန်း / ကိုးကား အပိုင်းများကို Print နှင့် သိမ်းမည့်ဖိုင်တွင် ချန်ရန် အမှတ်အသားပြုခြင်း
+      const SKIP_HEADINGS = /^(အညွှန်း|ကိုးကား|မှတ်စု|ပြင်ပ|ဆက်လက်ဖတ်|ကြည့်ရန်|ဆက်စပ်|references|notes|footnotes|citations|sources|external links|see also|further reading|bibliography)/i;
+
+      function markPrintSkip() {
+        articleBody.querySelectorAll('sup.reference, .reflist, .references, .mw-references-wrap').forEach((el) => el.classList.add('print-skip'));
+        articleBody.querySelectorAll('h2, h3, h4, h5, h6').forEach((h) => {
+          if (!SKIP_HEADINGS.test(h.textContent.trim())) return;
+          const level = Number(h.tagName[1]);
+          const start = h.closest('.mw-heading') || h;
+          start.classList.add('print-skip');
+          for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
+            const next = el.matches('h1, h2, h3, h4, h5, h6') ? el : el.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6');
+            if (next && Number(next.tagName[1]) <= level) break;
+            el.classList.add('print-skip');
+          }
+        });
+      }
+
+      function markTocSkip() {
+        articleBody.querySelectorAll('.toc li, #toc li').forEach((li) => {
+          const label = (li.querySelector('.toctext') || li.querySelector('a') || li).textContent.trim();
+          if (SKIP_HEADINGS.test(label)) li.classList.add('print-skip');
+        });
+      }
+
+      function cleanArticleBody() {
+        const copy = articleBody.cloneNode(true);
+        copy.querySelectorAll('.print-skip').forEach((el) => el.remove());
+        return copy;
+      }
+
+      function buildExportHtmlDoc(includePageCounter = true) {
+        const art = state.currentArticle;
+        const title = art.displayTitle || art.title;
+        const cs = getComputedStyle(document.body);
+        const headingCol = state.customColors.heading || cs.getPropertyValue('--heading-color').trim() || '#1f1c18';
+        const textCol = state.customColors.text || cs.getPropertyValue('--text-main').trim() || '#1f1c18';
+        const bgCol = state.customColors.bg || cs.getPropertyValue('--bg-paper').trim() || '#ffffff';
+        const sourceHtml = art.url
+          ? `<a href="${art.url}" target="_blank" rel="noopener noreferrer">${art.url}</a>`
+          : 'ကိုယ်ပိုင်စာသား';
+
+        const escapedTitle = title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<!DOCTYPE html>
+<html lang="${art.lang || 'my'}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapedTitle}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; padding: 24px 16px; background: ${bgCol}; color: ${textCol}; font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif; line-height: 1.95; font-size: ${state.fontSize}px; }
+    main { max-width: 780px; margin: 0 auto; }
+    h1, h2, h3, h4 { color: ${headingCol}; line-height: 1.45; }
+    h1 { font-size: 1.8em; margin-top: 0; border-bottom: 1px solid #d9d2c5; padding-bottom: 12px; }
+    p, li { text-align: justify; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+    footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; font-size: 0.82em; opacity: 0.8; }
+    @media print {
+      html, body { font-size: ${state.fontSize}pt; background: ${state.customColors.bg || '#fff'}; color: ${state.customColors.text || '#111'}; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table, table * { font-size: ${state.fontSize}pt !important; background: transparent !important; }
+      td, th { overflow-wrap: anywhere; }
+      footer, .toc sup { display: none; }
+    }
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;${includePageCounter ? `
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+        font-size: 14pt;
+        font-weight: 700;
+        color: #555555;
+      }` : ''}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>${escapedTitle}</h1>
+    ${cleanArticleBody().innerHTML}
+    <footer>ရင်းမြစ်: ${sourceHtml} ${art.source === 'custom' ? '' : '(CC BY-SA)'}</footer>
+  </main>
+</body>
+</html>`;
+      }
+
+      downloadHtmlBtn.addEventListener('click', () => {
+        if (!state.currentArticle) return;
+        const title = state.currentArticle.displayTitle || state.currentArticle.title;
+        triggerDownload(buildExportHtmlDoc(), makeSafeFilename(title, 'html'), 'text/html;charset=utf-8');
+        saveFileModal.classList.add('hidden');
+        showToast('HTML ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+      });
+
+      tgBotSendFileBtn.addEventListener('click', async () => {
+        if (!state.currentArticle) return;
+        const token = tgBotTokenInput.value.trim();
+        const chatId = tgChatIdInput.value.trim();
+        if (!token || !chatId) {
+          tgStatusText.textContent = 'Bot Token နှင့် Chat ID ထည့်ပေးပါ။';
+          tgStatusText.style.color = '#dc2626';
+          return;
+        }
+        saveJSON(STORAGE_KEY_TG, { token, chatId, workerUrl: tgWorkerUrlInput.value.trim() });
+        const art = state.currentArticle;
+        const title = art.displayTitle || art.title;
+        const htmlDoc = buildExportHtmlDoc();
+        const filename = makeSafeFilename(title, 'html');
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const caption = art.url ? `${title}\nရင်းမြစ်: ${art.url}` : title;
+
+        const formData = new FormData();
+        formData.append('chat_id', chatId);
+        formData.append('document', blob, filename);
+        formData.append('caption', caption.slice(0, 1000));
+
+        tgStatusText.textContent = 'HTML ဖိုင်ကို Telegram သို့ ပေးပို့နေပါသည်...';
+        tgStatusText.style.color = 'var(--text-muted)';
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendDocument`, {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (data.ok) {
+            tgStatusText.textContent = 'HTML ဖိုင်ကို Channel ထဲ အောင်မြင်စွာ ပို့ပြီးပါပြီ။';
+            tgStatusText.style.color = '#15803d';
+            showToast('HTML ဖိုင် ပို့ပြီးပါပြီ');
+          } else {
+            tgStatusText.textContent = data.description || 'ဖိုင်ပို့၍ မရပါ။ Token/Chat ID စစ်ဆေးပါ။';
+            tgStatusText.style.color = '#dc2626';
+          }
+        } catch (err) {
+          tgStatusText.textContent = 'ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။';
+          tgStatusText.style.color = '#dc2626';
+        }
+      });
+
+      downloadTxtBtn.addEventListener('click', () => {
+        if (!state.currentArticle) return;
+        const art = state.currentArticle;
+        const title = art.displayTitle || art.title;
+        const copy = cleanArticleBody();
+        copy.style.cssText = 'position:absolute;left:-9999px';
+        document.body.appendChild(copy);
+        const body = (copy.innerText || '').trim();
+        copy.remove();
+        const footer = art.url ? `\n\nရင်းမြစ်: ${art.url} (CC BY-SA)` : '';
+        triggerDownload(`${title}\n\n${body}${footer}`, makeSafeFilename(title, 'txt'), 'text/plain;charset=utf-8');
+        saveFileModal.classList.add('hidden');
+        showToast('Text ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+      });
+
+      tgWorkerPdfBtn.addEventListener('click', async () => {
+        if (!state.currentArticle) return;
+        const workerUrl = tgWorkerUrlInput.value.trim().replace(/\/+$/, '');
+        if (!workerUrl || !/^https?:\/\//i.test(workerUrl)) {
+          tgStatusText.textContent = 'Worker URL အမှန် ထည့်ပေးပါ။';
+          tgStatusText.style.color = '#dc2626';
+          return;
+        }
+        const savedTg = loadJSON(STORAGE_KEY_TG, {});
+        saveJSON(STORAGE_KEY_TG, { ...savedTg, workerUrl });
+
+        const art = state.currentArticle;
+        const title = art.displayTitle || art.title;
+        const html = buildExportHtmlDoc(false);
+
+        tgWorkerPdfBtn.disabled = true;
+        tgStatusText.textContent = 'PDF အစစ် ဖန်တီးပြီး Channel ထဲ ပို့နေပါသည်...';
+        tgStatusText.style.color = 'var(--text-muted)';
+        try {
+          const res = await fetch(workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title,
+              html,
+              sourceUrl: art.url || ''
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            tgStatusText.textContent = 'A4 PDF အစစ်ကို Channel ထဲ အောင်မြင်စွာ ပို့ပြီးပါပြီ။';
+            tgStatusText.style.color = '#15803d';
+            showToast('PDF ဖိုင် Channel ထဲ ပို့ပြီးပါပြီ');
+          } else {
+            tgStatusText.textContent = data.error || data.description || 'PDF ပို့၍ မရပါ။ Worker Secret များ စစ်ဆေးပါ။';
+            tgStatusText.style.color = '#dc2626';
+          }
+        } catch (err) {
+          tgStatusText.textContent = 'Worker သို့ ချိတ်ဆက်၍ မရပါ။ URL နှင့် Deploy အခြေအနေ စစ်ဆေးပါ။';
+          tgStatusText.style.color = '#dc2626';
+        } finally {
+          tgWorkerPdfBtn.disabled = false;
+        }
+      });
+
+      // Handle clicks on internal wiki links inside the parsed article
+      articleBody.addEventListener('click', (e) => {
+        const link = e.target.closest('a[data-wiki-title]');
+        if (!link) return;
+        e.preventDefault();
+        const title = link.getAttribute('data-wiki-title');
+        const source = link.getAttribute('data-wiki-source') || state.source;
+        const lang = link.getAttribute('data-wiki-lang') || state.lang;
+        loadArticle(title, source, lang);
+      });
+
+      // Init
+      applyPreferences();
+      renderSuggestions();
+      renderList();
+      setView('welcome');
+    })();
+  </script>
+</body>
+</html>
