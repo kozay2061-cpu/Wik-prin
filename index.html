@@ -1187,6 +1187,58 @@
         return wrapper.innerHTML;
       }
 
+      // ဝဂ်တစ်ခုချင်း (ခေါင်းစဉ်အောက်ရှိ link များ) ကို တစ်ခါတည်း စုယူခြင်း
+      function addSectionButtons() {
+        articleBody.querySelectorAll('h2, h3, h4').forEach((h) => {
+          const start = h.closest('.mw-heading') || h;
+          const links = [];
+          for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
+            if (el.matches('h2, h3, h4, .mw-heading') || el.querySelector(':scope > h2, :scope > h3, :scope > h4')) break;
+            el.querySelectorAll('li a[data-wiki-title]').forEach((a) => links.push(a));
+          }
+          if (links.length < 2) return;
+          const name = h.textContent.trim();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'no-print print-skip accent-bg px-3 py-2 rounded-xl text-sm font-semibold mb-3';
+          btn.textContent = `${name} တစ်ခုလုံး ယူမည် (${links.length} ပုဒ်)`;
+          btn.addEventListener('click', () => loadSection(name, links, btn));
+          start.after(btn);
+        });
+      }
+
+      async function loadSection(name, links, btn) {
+        const index = state.currentArticle;
+        const box = document.createElement('div');
+        let failed = 0;
+        btn.disabled = true;
+        for (let i = 0; i < links.length; i++) {
+          btn.textContent = `ယူနေပါသည်... ${i + 1} / ${links.length}`;
+          const { wikiTitle, wikiSource, wikiLang } = links[i].dataset;
+          const h2 = document.createElement('h2');
+          h2.textContent = links[i].textContent.trim();
+          const part = document.createElement('div');
+          try {
+            const res = await fetch(`${apiBase(wikiSource, wikiLang)}?action=parse&page=${encodeURIComponent(wikiTitle)}&prop=text&redirects=1&format=json&origin=*`);
+            const data = await res.json();
+            part.innerHTML = sanitizeAndFixWikiHtml(data.parse.text['*'], wikiSource, wikiLang);
+            part.querySelectorAll('.ws-noexport, #headertemplate, .toc, #toc').forEach((el) => el.remove());
+          } catch (e) {
+            failed++;
+            part.textContent = '(ဤဂါထာကို ယူ၍ မရပါ)';
+          }
+          box.append(h2, part);
+        }
+        // စောင့်နေစဉ် အခြားစာမျက်နှာ ဖွင့်လိုက်လျှင် မပြောင်းတော့ပါ
+        if (state.currentArticle !== index) return;
+        renderCustomArticle(name, index.url, box.textContent);
+        articleBody.innerHTML = box.innerHTML;
+        state.currentArticle.customText = box.textContent;
+        articleBadge.textContent = SOURCES[index.source].label;
+        markPrintSkip();
+        showToast(failed ? `${failed} ပုဒ် ယူ၍ မရပါ` : 'အားလုံး ရပါပြီ — Print / PDF နှိပ်ပါ');
+      }
+
       async function loadArticle(title, source, lang) {
         state.lastAction = () => loadArticle(title, source, lang);
         setView('loading');
@@ -1221,6 +1273,7 @@
           articleBody.innerHTML = sanitizeAndFixWikiHtml(rawHtml, source, lang);
           markPrintSkip();
           markTocSkip();
+          addSectionButtons();
           originalLink.href = pageUrl;
           originalLink.classList.remove('hidden');
           copyLinkBtn.classList.remove('hidden');
