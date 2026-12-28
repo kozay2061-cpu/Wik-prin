@@ -225,7 +225,7 @@
 
     /* Clean A4 Print / PDF Styling */
     @page {
-      size: letter; A4;
+      size: letter;
       margin: 25mm 14mm 14mm 22mm;
       @bottom-right {
         content: counter(page) " / " counter(pages);
@@ -1067,6 +1067,7 @@
 
             row.appendChild(openBtn);
             if (bm.source === 'custom') row.appendChild(smallButton('ပြင်မည်', () => editSaved(bm)));
+            row.appendChild(smallButton('JSON', () => triggerDownload(backupJson([bm]), backupName([bm]), 'application/json')));
             row.appendChild(delBtn);
             listContainer.appendChild(row);
           });
@@ -1103,12 +1104,16 @@
       }
 
       // Token / Chat ID ကို backup ထဲ မထည့်ပါ
-      function backupJson() {
-        return JSON.stringify({ app: 'dhamma-wiki', version: 1, bookmarks: state.bookmarks }, null, 2);
+      function backupJson(list = state.bookmarks) {
+        return JSON.stringify({ app: 'dhamma-wiki', version: 1, bookmarks: list }, null, 2);
       }
 
-      function backupName() {
-        return `dhamma-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      // ဖိုင်အမည် = ခေါင်းစဉ် (ဖွင့်ထားသော သိမ်းပြီးစာ၊ မရှိလျှင် နောက်ဆုံးသိမ်းထားသောစာ)
+      function backupName(list = state.bookmarks) {
+        const open = state.currentArticle;
+        const main = (open && list.find((b) => b.title === open.title && b.source === open.source)) || list[0];
+        const title = main ? (main.displayTitle || main.title) : 'dhamma-backup';
+        return makeSafeFilename(list.length > 1 ? `${title} +${list.length - 1}` : title, 'json');
       }
 
       // သိမ်း၍ အောင်မြင်မှသာ true (browser နေရာပြည့်လျှင် false)
@@ -2102,8 +2107,8 @@
     }
     ${headerCss(title)}
     @page {
-      size: A4;
-      margin: 18mm 16mm 20mm 16mm;${includePageCounter ? `
+      size: letter;
+      margin: 25mm 14mm 14mm 22mm;${includePageCounter ? `
       @bottom-right {
         content: counter(page) " / " counter(pages);
         font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
