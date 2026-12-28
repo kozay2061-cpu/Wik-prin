@@ -302,6 +302,8 @@
         break-inside: avoid;
       }
 
+      details.en-block:not([open]),
+      details.en-block > summary,
       .print-attribution,
       .wiki-content .toc sup {
         display: none !important;
@@ -344,6 +346,8 @@
         overflow-wrap: anywhere;
       }
     }
+      details.en-block { margin: 0 0 1em; }
+    details.en-block > summary { cursor: pointer; font-size: 0.85em; font-weight: 700; opacity: 0.7; padding: 4px 0; }
   </style>
 </head>
 <body data-theme="light" class="min-h-screen flex flex-col">
@@ -1413,8 +1417,8 @@
       });
 
       // Website / Blogger မှ စာယူခြင်း
-      const KEEP_TAGS = new Set(['P','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','BR','STRONG','EM','B','I','U','TABLE','THEAD','TBODY','TR','TD','TH','IMG','A','PRE','SUP','SUB','DIV','SPAN','FIGURE','FIGCAPTION']);
-      const DROP_SELECTOR = 'script,style,noscript,template,iframe,object,embed,form,nav,header,footer,aside,button,input,select,textarea,svg,.sharedaddy,.jp-relatedposts,.comments,#comments,.post-footer,.navigation';
+      const KEEP_TAGS = new Set(['H1','P','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','BR','STRONG','EM','B','I','U','TABLE','THEAD','TBODY','TR','TD','TH','IMG','A','PRE','SUP','SUB','DIV','SPAN','FIGURE','FIGCAPTION']);
+      const DROP_SELECTOR = 'audio,video,.post-share-buttons,script,style,noscript,template,iframe,object,embed,form,nav,header,footer,aside,button,input,select,textarea,svg,.sharedaddy,.jp-relatedposts,.comments,#comments,.post-footer,.navigation';
 
       // ခွင့်ပြုထားသော tag/attribute များကိုသာ ကူးယူသည် (လုံခြုံရေးအတွက်)
       function copyClean(from, to, baseUrl) {
@@ -1436,6 +1440,73 @@
           copyClean(node, el, baseUrl);
           to.appendChild(el);
         });
+      }
+
+      // မလိုသော link / စာကြောင်းများ ဖယ်ခြင်း
+      function tidyImported(box) {
+        box.querySelectorAll('a').forEach((a) => {
+          if (/^(မာတိကာသို့|နောက်တရား|ရှေ့တရား)|\.mp3($|\?)/.test(a.textContent.trim())) a.remove();
+        });
+        box.querySelectorAll('p, div, span').forEach((el) => {
+          if (/does not support the (audio|video) element/i.test(el.textContent) && el.textContent.trim().length < 200) el.remove();
+        });
+        [...box.childNodes].forEach((n) => {
+          if (n.nodeType === 3 && /does not support the (audio|video) element/i.test(n.textContent)) n.remove();
+        });
+        // tipitakapali.org အောက်ဆုံးရှိ link စာရင်းများ
+        box.querySelectorAll('h2').forEach((h) => {
+          if (!/^(Chapters in|Connected Canonical|Modern Translations|Pāḷi Scripts)/.test(h.textContent.trim())) return;
+          while (h.nextElementSibling && h.nextElementSibling.tagName !== 'H2') h.nextElementSibling.remove();
+          h.remove();
+        });
+      }
+
+      // မြန်မာစာနှင့် ရောနေသော English စာပိုဒ်များကို ခေါက်ထားခြင်း
+      function isEnglish(el) {
+        const t = el.textContent;
+        const latin = (t.match(/[A-Za-z]/g) || []).length;
+        const burmese = (t.match(/[\u1000-\u109F]/g) || []).length;
+        return latin > 3 && latin > burmese * 2;
+      }
+
+      function foldEnglish(box) {
+        if ((box.textContent.match(/[\u1000-\u109F]/g) || []).length < 200) return;
+        const blocks = 'p, h1, h2, h3, h4, h5, h6, blockquote, div';
+        const english = [...box.querySelectorAll(blocks)].filter((el) => !el.querySelector(blocks) && isEnglish(el));
+        const done = new Set();
+        english.forEach((el) => {
+          if (done.has(el)) return;
+          const details = document.createElement('details');
+          details.className = 'en-block';
+          const summary = document.createElement('summary');
+          summary.textContent = 'English';
+          details.appendChild(summary);
+          el.before(details);
+          let node = el;
+          while (node && english.includes(node)) {
+            done.add(node);
+            const next = node.nextElementSibling;
+            details.appendChild(node);
+            node = next;
+          }
+        });
+      }
+
+      function addFoldButtons() {
+        if (!articleBody.querySelector('details.en-block')) return;
+        const bar = document.createElement('div');
+        bar.className = 'no-print print-skip flex gap-2 mb-4';
+        [['English အားလုံးဖွင့်', true], ['English အားလုံးပိတ်', false]].forEach(([label, open]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'accent-bg px-3 py-2 rounded-xl text-sm font-semibold';
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            articleBody.querySelectorAll('details.en-block').forEach((d) => { d.open = open; });
+          });
+          bar.appendChild(b);
+        });
+        articleBody.prepend(bar);
       }
 
       async function fetchPage(url) {
@@ -1470,10 +1541,12 @@
           let root = null;
           for (const sel of ['.post-body', '.entry-content', '.post-content', 'article', 'main']) {
             const found = [...doc.querySelectorAll(sel)].sort((x, y) => y.textContent.length - x.textContent.length)[0];
-            if (found && found.textContent.trim().length > 200) { root = found; break; }
+            if (found && (sel === '.post-body' ? found.textContent.trim() : found.textContent.trim().length > 200)) { root = found; break; }
           }
           const box = document.createElement('div');
           copyClean(root || doc.body, box, url);
+          tidyImported(box);
+          if (!/(^|\.)tipitakapali\.org$/.test(new URL(url).hostname)) foldEnglish(box);
           const text = box.textContent.trim();
           if (!text) throw new Error('empty');
           const heading = doc.querySelector('.post-title, .entry-title, h1');
@@ -1481,6 +1554,7 @@
           renderCustomArticle(title, url, text);
           articleBody.innerHTML = box.innerHTML;
           state.currentArticle.customText = box.innerText || text;
+          addFoldButtons();
           markPrintSkip();
         } catch (err) {
           showToast('ဒီ link မှ စာယူ၍ မရပါ — စာကို copy/paste လုပ်ပါ');
@@ -1790,7 +1864,11 @@
 
       function cleanArticleBody() {
         const copy = articleBody.cloneNode(true);
-        copy.querySelectorAll('.print-skip').forEach((el) => el.remove());
+        copy.querySelectorAll('.print-skip, details.en-block:not([open])').forEach((el) => el.remove());
+        copy.querySelectorAll('details.en-block').forEach((d) => {
+          d.querySelector('summary').remove();
+          d.replaceWith(...d.childNodes);
+        });
         return copy;
       }
 
