@@ -1416,6 +1416,40 @@
         updateTabStyles();
       });
 
+      // ခေါင်းစဉ်ပြင်ခြင်း နှင့် Print စာမျက်နှာတိုင်း၏ header (ညာဘက်ကပ်၊ အောက်မျဉ်း)
+      articleTitle.setAttribute('contenteditable', 'plaintext-only');
+      articleTitle.setAttribute('title', 'နှိပ်ပြီး ခေါင်းစဉ်ပြင်နိုင်ပါသည်');
+      const headerStyle = document.createElement('style');
+      document.head.appendChild(headerStyle);
+
+      function updatePrintHeader() {
+        const text = articleTitle.textContent.replace(/\s+/g, ' ').trim();
+        const safe = text.replace(/[\\"<>]/g, (c) => '\\' + c.charCodeAt(0).toString(16) + ' ');
+        headerStyle.textContent = text ? `@page {
+          @top-right {
+            content: "${safe}";
+            width: 100%;
+            text-align: right;
+            vertical-align: bottom;
+            padding-bottom: 4pt;
+            margin-bottom: 8pt;
+            border-bottom: 1pt solid #444;
+            font-family: 'Noto Sans Myanmar', 'Pyidaungsu', sans-serif;
+            font-size: 13pt;
+            font-weight: 700;
+          }
+        }
+        @media print { #articleTitle { display: none !important; } }` : '';
+      }
+
+      new MutationObserver(updatePrintHeader).observe(articleTitle, { childList: true, characterData: true, subtree: true });
+      articleTitle.addEventListener('input', () => {
+        if (state.currentArticle) state.currentArticle.title = articleTitle.textContent.trim();
+      });
+      articleTitle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); articleTitle.blur(); }
+      });
+
       // Website / Blogger မှ စာယူခြင်း
       const KEEP_TAGS = new Set(['H1','P','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','BR','STRONG','EM','B','I','U','TABLE','THEAD','TBODY','TR','TD','TH','IMG','A','PRE','SUP','SUB','DIV','SPAN','FIGURE','FIGCAPTION']);
       const DROP_SELECTOR = 'audio,video,.post-share-buttons,script,style,noscript,template,iframe,object,embed,form,nav,header,footer,aside,button,input,select,textarea,svg,.sharedaddy,.jp-relatedposts,.comments,#comments,.post-footer,.navigation';
