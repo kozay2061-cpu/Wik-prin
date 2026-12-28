@@ -1418,28 +1418,36 @@
 
       // ခေါင်းစဉ်ပြင်ခြင်း နှင့် Print စာမျက်နှာတိုင်း၏ header (ညာဘက်ကပ်၊ အောက်မျဉ်း)
       articleTitle.setAttribute('contenteditable', 'plaintext-only');
+      articleTitle.setAttribute('spellcheck', 'false');
       articleTitle.setAttribute('title', 'နှိပ်ပြီး ခေါင်းစဉ်ပြင်နိုင်ပါသည်');
       const headerStyle = document.createElement('style');
       document.head.appendChild(headerStyle);
 
-      function updatePrintHeader() {
-        const text = articleTitle.textContent.replace(/\s+/g, ' ').trim();
+      // ဒုတိယစာမျက်နှာမှစ၍ header (ဘယ်ဘက်ကပ်၊ အောက်မျဉ်း)
+      function headerCss(title) {
+        const text = title.replace(/\s+/g, ' ').trim();
+        if (!text) return '';
         const safe = text.replace(/[\\"<>]/g, (c) => '\\' + c.charCodeAt(0).toString(16) + ' ');
-        headerStyle.textContent = text ? `@page {
-          @top-right {
+        return `@page {
+          @top-left {
             content: "${safe}";
             width: 100%;
-            text-align: right;
+            text-align: left;
             vertical-align: bottom;
             padding-bottom: 4pt;
             margin-bottom: 8pt;
             border-bottom: 1pt solid #444;
-            font-family: 'Noto Sans Myanmar', 'Pyidaungsu', sans-serif;
+            font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
             font-size: 13pt;
             font-weight: 700;
           }
         }
-        @media print { #articleTitle { display: none !important; } }` : '';
+        @page :first { @top-left { content: none; border: none; } }`;
+      }
+
+      function updatePrintHeader() {
+        headerStyle.textContent = headerCss(articleTitle.textContent) +
+          '@media print { #articleTitle { font-size: calc(var(--print-size, 18pt) * 1.5) !important; line-height: 1.5 !important; } }';
       }
 
       new MutationObserver(updatePrintHeader).observe(articleTitle, { childList: true, characterData: true, subtree: true });
@@ -1584,7 +1592,7 @@
           const text = box.textContent.trim();
           if (!text) throw new Error('empty');
           const heading = doc.querySelector('.post-title, .entry-title, h1');
-          const title = stripHtml(page.title) || customTitleInput.value.trim() || (heading && heading.textContent.trim()) || doc.title || url;
+          const title = customTitleInput.value.trim() || stripHtml(page.title) || (heading && heading.textContent.trim()) || doc.title || url;
           renderCustomArticle(title, url, text);
           articleBody.innerHTML = box.innerHTML;
           state.currentArticle.customText = box.innerText || text;
@@ -1908,7 +1916,7 @@
 
       function buildExportHtmlDoc(includePageCounter = true) {
         const art = state.currentArticle;
-        const title = art.displayTitle || art.title;
+        const title = articleTitle.textContent.trim() || art.title;
         const cs = getComputedStyle(document.body);
         const headingCol = state.customColors.heading || cs.getPropertyValue('--heading-color').trim() || '#1f1c18';
         const textCol = state.customColors.text || cs.getPropertyValue('--text-main').trim() || '#1f1c18';
@@ -1940,7 +1948,14 @@
       table, table * { font-size: ${state.fontSize}pt !important; background: transparent !important; }
       td, th { overflow-wrap: anywhere; }
       footer, .toc sup { display: none; }
+      body { line-height: 1.85; }
+      main { max-width: none; }
+      h1 { font-size: 1.5em; line-height: 1.5; border: none; }
+      h1, h2, h3, h4 { color: ${state.customColors.heading || '#111'}; }
+      a { color: inherit; text-decoration: none; }
+      tr, figure, blockquote { break-inside: avoid; }
     }
+    ${headerCss(title)}
     @page {
       size: A4;
       margin: 18mm 16mm 20mm 16mm;${includePageCounter ? `
@@ -2066,8 +2081,8 @@
         saveJSON(STORAGE_KEY_TG, { ...savedTg, workerUrl });
 
         const art = state.currentArticle;
-        const title = art.displayTitle || art.title;
-        const html = buildExportHtmlDoc(false);
+        const title = articleTitle.textContent.trim() || art.title;
+        const html = buildExportHtmlDoc(true);
 
         tgWorkerPdfBtn.disabled = true;
         tgStatusText.textContent = 'PDF အစစ် ဖန်တီးပြီး Channel ထဲ ပို့နေပါသည်...';
