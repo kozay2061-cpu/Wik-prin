@@ -302,6 +302,22 @@
         break-inside: avoid;
       }
 
+      .wiki-content h1, .wiki-content h2, .wiki-content h3, .wiki-content h4, .wiki-content h5, .wiki-content h6,
+      #articleTitle {
+        line-height: 1.9 !important;
+        padding-top: 0.35em !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
+        overflow: visible !important;
+      }
+
+      .page-break-here {
+        break-before: page !important;
+        border: none !important;
+      }
+      .page-break-here::before { display: none !important; }
+
+      .toc-replaced,
       details.en-block:not([open]),
       details.en-block > summary,
       .print-attribution,
@@ -346,7 +362,8 @@
         overflow-wrap: anywhere;
       }
     }
-      details.en-block { margin: 0 0 1em; }
+      .page-break-here::before { content: "✂ ဒီနေရာမှ စာမျက်နှာအသစ်"; display: block; border-top: 2px dashed #c2410c; color: #c2410c; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    details.en-block { margin: 0 0 1em; }
     details.en-block > summary { cursor: pointer; font-size: 0.85em; font-weight: 700; opacity: 0.7; padding: 4px 0; }
   </style>
 </head>
@@ -1476,11 +1493,18 @@
         articleTitle.textContent = cleanTitle;
 
         articleBody.innerHTML = '';
-        const blocks = rawText.split(/\n\s*\n+/);
+        const blocks = rawText.replace(/^[ \t]*===[ \t]*$/gm, '\n===\n').split(/\n\s*\n+/);
+        let breakNext = false;
         blocks.forEach((block) => {
           const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
           if (!lines.length) return;
           const first = lines[0];
+          if (lines.length === 1 && first === '===') { breakNext = true; return; }
+          const before = articleBody.childElementCount;
+          if (breakNext) {
+            breakNext = false;
+            setTimeout(() => articleBody.children[before]?.classList.add('page-break-here'));
+          }
           if (first.startsWith('## ')) {
             const h2 = document.createElement('h2');
             h2.textContent = first.slice(3).trim();
@@ -2061,8 +2085,112 @@
           d.querySelector('summary').remove();
           d.replaceWith(...d.childNodes);
         });
+        copy.querySelector('#printToc')?.remove();
+        addToc(copy);
         return copy;
       }
+
+      // Print / PDF အတွက် မာတိကာ
+      function addToc(root) {
+        if (!tocCheck.checked) return;
+        const heads = [...root.querySelectorAll('h1, h2, h3, h4')]
+          .filter((h) => h.textContent.trim() && !h.closest('.print-skip, details:not([open]), .toc, #toc'));
+        if (heads.length < 2) return;
+        const toc = document.createElement('div');
+        toc.id = 'printToc';
+        const label = document.createElement('p');
+        label.innerHTML = '<strong>မာတိကာ</strong>';
+        toc.appendChild(label);
+        heads.forEach((h, i) => {
+          if (!h.id) h.id = `sec-${i + 1}`;
+          const line = document.createElement('div');
+          line.style.marginLeft = `${Math.max(0, Number(h.tagName[1]) - 2) * 1.2}em`;
+          const a = document.createElement('a');
+          a.href = `#${encodeURIComponent(h.id)}`;
+          a.textContent = h.textContent.replace(/\[(edit|ပြင်ဆင်ရန်)[^\]]*\]/g, '').trim();
+          line.appendChild(a);
+          toc.appendChild(line);
+        });
+        toc.style.marginBottom = '1.5em';
+        root.querySelectorAll('.toc, #toc').forEach((el) => el.classList.add('toc-replaced'));
+        root.prepend(toc);
+      }
+
+      const tocLabel = document.createElement('label');
+      tocLabel.className = 'no-print flex items-center gap-2 text-xs font-semibold mb-3';
+      const tocCheck = document.createElement('input');
+      tocCheck.type = 'checkbox';
+      tocCheck.checked = loadJSON('dhamma_wiki_toc', true) !== false;
+      tocCheck.addEventListener('change', () => saveJSON('dhamma_wiki_toc', tocCheck.checked));
+      tocLabel.append(tocCheck, 'Print / PDF တွင် မာတိကာ ထည့်မည်');
+      articleBody.before(tocLabel);
+      const pageTocBtn = smallButton('မာတိကာ စာမျက်နှာနံပါတ်ပါ Print', printWithPageNumbers);
+      pageTocBtn.classList.add('no-print', 'mb-3');
+      articleBody.before(pageTocBtn);
+
+      function removePrintToc() {
+        document.getElementById('printToc')?.remove();
+        articleBody.querySelectorAll('.toc-replaced').forEach((el) => el.classList.remove('toc-replaced'));
+      }
+      window.addEventListener('beforeprint', () => { removePrintToc(); addToc(articleBody); });
+      window.addEventListener('afterprint', removePrintToc);
+
+      // မာတိကာတွင် စာမျက်နှာနံပါတ် ပါသော Print (Paged.js ဖြင့် စာမျက်နှာခွဲသည်)
+      function printWithPageNumbers() {
+        const wanted = tocCheck.checked;
+        tocCheck.checked = true;
+        const doc = new DOMParser().parseFromString(buildExportHtmlDoc(true), 'text/html');
+        tocCheck.checked = wanted;
+
+        const links = [...doc.querySelectorAll('#printToc a')];
+        links.forEach((a, i) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          const target = [...doc.querySelectorAll('h1, h2, h3, h4')].find((h) => h.id === id);
+          if (!target) return;
+          target.id = `toc-target-${i}`;
+          a.setAttribute('href', `#toc-target-${i}`);
+        });
+
+        const style = doc.createElement('style');
+        style.textContent = `
+          #printToc div { display: flex; justify-content: space-between; gap: 1em; }
+          #printToc a::after { content: target-counter(attr(href url), page); float: right; margin-left: 1em; }
+          #printToc a { flex: 1; }
+        `;
+        doc.head.appendChild(style);
+
+        const config = doc.createElement('script');
+        config.textContent = 'window.PagedConfig = { after: () => setTimeout(() => window.print(), 500) };';
+        const lib = doc.createElement('script');
+        lib.src = 'https://cdn.jsdelivr.net/npm/pagedjs@0.4.3/dist/paged.polyfill.js';
+        doc.body.append(config, lib);
+
+        const url = URL.createObjectURL(new Blob(['<!DOCTYPE html>' + doc.documentElement.outerHTML], { type: 'text/html;charset=utf-8' }));
+        if (!window.open(url, '_blank')) showToast('Pop-up ကို ခွင့်ပြုပေးပါ');
+      }
+
+      // နှိပ်ရွေးသော ခေါင်းစဉ်/စာပိုဒ်ကို နောက်မျက်နှာမှ စခြင်း
+      let breakMode = false;
+      const breakBtn = smallButton('နောက်မျက်နှာ ပို့ရန် ရွေးမည်', () => {
+        breakMode = !breakMode;
+        breakBtn.textContent = breakMode ? 'ရွေးပြီးပြီ' : 'နောက်မျက်နှာ ပို့ရန် ရွေးမည်';
+        breakBtn.classList.toggle('accent-bg', breakMode);
+        if (breakMode) showToast('နောက်မျက်နှာမှ စလိုသော စာပိုဒ်ကို နှိပ်ပါ (ထပ်နှိပ်လျှင် ဖြုတ်မည်)');
+      });
+      const clearBreakBtn = smallButton('ရွေးထားသမျှ ဖြုတ်မည်', () => {
+        articleBody.querySelectorAll('.page-break-here').forEach((el) => el.classList.remove('page-break-here'));
+      });
+      breakBtn.classList.add('no-print', 'mb-3', 'mr-2');
+      clearBreakBtn.classList.add('no-print', 'mb-3');
+      articleBody.before(breakBtn, clearBreakBtn);
+
+      articleBody.addEventListener('click', (e) => {
+        if (!breakMode || e.target.closest('button, summary, #printToc')) return;
+        const block = e.target.closest('h1, h2, h3, h4, h5, h6, p, li, blockquote, table, div');
+        if (!block || block === articleBody || !articleBody.contains(block)) return;
+        e.preventDefault();
+        block.classList.toggle('page-break-here');
+      });
 
       function buildExportHtmlDoc(includePageCounter = true) {
         const art = state.currentArticle;
@@ -2097,7 +2225,15 @@
       html, body { font-size: ${state.fontSize}pt; background: ${state.customColors.bg || '#fff'}; color: ${state.customColors.text || '#111'}; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       table, table * { font-size: ${state.fontSize}pt !important; background: transparent !important; }
       td, th { overflow-wrap: anywhere; }
-      footer, .toc sup { display: none; }
+      footer, .toc sup, .toc-replaced { display: none; }
+      .page-break-here { break-before: page; }
+      h1, h2, h3, h4, h5, h6 {
+        line-height: 1.9 !important;
+        padding-top: 0.35em !important;
+        break-inside: avoid !important;
+        break-after: avoid !important;
+        overflow: visible !important;
+      }
       body { line-height: 1.85; }
       main { max-width: none; }
       h1 { font-size: 1.5em; line-height: 1.5; border: none; }
